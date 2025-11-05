@@ -1,0 +1,8 @@
+vendor
+node_modules
+var
+/.env
+.DS_Store
+.git
+.gitignore
+*.log

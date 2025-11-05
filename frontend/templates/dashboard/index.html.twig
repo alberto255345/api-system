@@ -1,0 +1,1240 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Dashboard - Sakila{% endblock %}
+
+{% block styles %}
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+  }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .header {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 30px 40px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+  }
+
+  .header p {
+    color: #666;
+    font-size: 0.95rem;
+  }
+
+  .filters-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .filters-card h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: #333;
+  }
+
+  .filters-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    align-items: end;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .form-group label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .form-group input,
+  .form-group select {
+    padding: 12px 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: all 0.3s ease;
+    background: white;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  }
+
+  .btn-primary {
+    padding: 12px 30px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 30px;
+    margin-bottom: 30px;
+  }
+
+  .chart-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .chart-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+  }
+
+  .chart-card h3 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .chart-total {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  }
+
+  .chart-total-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+    font-weight: 500;
+  }
+
+  .chart-total-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  .chart-card h3::before {
+    content: '';
+    width: 4px;
+    height: 24px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 2px;
+  }
+
+  .chart-container {
+    position: relative;
+    height: 400px;
+    width: 100%;
+  }
+
+  .loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 400px;
+    color: #666;
+    font-size: 1.1rem;
+  }
+
+  .loading::after {
+    content: '';
+    width: 40px;
+    height: 40px;
+    border: 4px solid #e0e0e0;
+    border-top-color: #667eea;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-left: 15px;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .error-message {
+    background: #fee;
+    color: #c33;
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    border-left: 4px solid #c33;
+  }
+
+  .regression-stats {
+    margin-top: 20px;
+    padding: 15px;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+    border-radius: 10px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    border: 1px solid rgba(102, 126, 234, 0.2);
+  }
+
+  .regression-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .regression-label {
+    font-size: 0.85rem;
+    color: #666;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .regression-value {
+    font-size: 1.1rem;
+    color: #667eea;
+    font-weight: 700;
+    font-family: 'Courier New', monospace;
+  }
+
+  @media (max-width: 768px) {
+    .header h1 {
+      font-size: 2rem;
+    }
+
+    .filters-form {
+      grid-template-columns: 1fr;
+    }
+
+    .charts-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .chart-container {
+      height: 300px;
+    }
+  }
+
+  .fade-in {
+    animation: fadeIn 0.5s ease-in;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container">
+  <div class="header fade-in">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h1>📊 Dashboard Sakila</h1>
+        <p>Visualização de dados do banco de dados de exemplo Sakila</p>
+      </div>
+      <a href="{{ path('tests') }}" style="padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 0.9rem; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);">🧪 Ver Testes</a>
+    </div>
+  </div>
+
+  <div class="filters-card fade-in">
+    <h2>Filtros</h2>
+    <form id="filters" class="filters-form">
+      <div class="form-group">
+        <label for="startDate">Data Inicial</label>
+        <input type="date" id="startDate" value="2005-01-01" required />
+      </div>
+      <div class="form-group">
+        <label for="endDate">Data Final</label>
+        <input type="date" id="endDate" value="2006-02-14" required />
+      </div>
+      <div class="form-group">
+        <label for="type">Tipo de Gráfico</label>
+        <select id="type">
+          <option value="line">Linha</option>
+          <option value="bar">Barras</option>
+          <option value="area">Área</option>
+          <option value="pie">Pizza</option>
+          <option value="scatter">Dispersão</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="category">Categoria (Opcional)</label>
+        <select id="category">
+          <option value="">Todas as categorias</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="filmsLimit">Limite de Filmes</label>
+        <input type="number" id="filmsLimit" min="1" max="100" value="10" />
+      </div>
+      <div class="form-group">
+        <label for="period">Agrupamento</label>
+        <select id="period">
+          <option value="day">Dia</option>
+          <option value="week">Semana</option>
+          <option value="month">Mês</option>
+          <option value="year">Ano</option>
+        </select>
+      </div>
+      <button type="button" id="apply" class="btn-primary">Aplicar Filtros</button>
+    </form>
+  </div>
+
+  <div id="errorContainer"></div>
+
+  <div class="charts-grid">
+    <div class="chart-card fade-in">
+      <h3>Receita por Período</h3>
+      <div class="chart-total">
+        <span class="chart-total-label">Total:</span>
+        <span class="chart-total-value" id="revenueTotal">$0.00</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="revenueChart"></canvas>
+        <div id="revenueLoading" class="loading" style="display: none;">Carregando...</div>
+      </div>
+      <div id="revenueRegression" class="regression-stats" style="display: none;">
+        <div class="regression-item">
+          <span class="regression-label">Equação:</span>
+          <span class="regression-value" id="revenueEquation">-</span>
+        </div>
+        <div class="regression-item">
+          <span class="regression-label">R²:</span>
+          <span class="regression-value" id="revenueR2">-</span>
+        </div>
+        <div class="regression-item">
+          <span class="regression-label">Correlação (r):</span>
+          <span class="regression-value" id="revenueCorrelation">-</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card fade-in">
+      <h3>Aluguéis por Período</h3>
+      <div class="chart-total">
+        <span class="chart-total-label">Total:</span>
+        <span class="chart-total-value" id="rentalsTotal">0</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="rentalsChart"></canvas>
+        <div id="rentalsLoading" class="loading" style="display: none;">Carregando...</div>
+      </div>
+      <div id="rentalsRegression" class="regression-stats" style="display: none;">
+        <div class="regression-item">
+          <span class="regression-label">Equação:</span>
+          <span class="regression-value" id="rentalsEquation">-</span>
+        </div>
+        <div class="regression-item">
+          <span class="regression-label">R²:</span>
+          <span class="regression-value" id="rentalsR2">-</span>
+        </div>
+        <div class="regression-item">
+          <span class="regression-label">Correlação (r):</span>
+          <span class="regression-value" id="rentalsCorrelation">-</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card fade-in">
+      <h3>Receita por Categoria</h3>
+      <div class="chart-total">
+        <span class="chart-total-label">Total:</span>
+        <span class="chart-total-value" id="categoriesTotal">$0.00</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="categoriesChart"></canvas>
+        <div id="categoriesLoading" class="loading" style="display: none;">Carregando...</div>
+      </div>
+    </div>
+
+    <div class="chart-card fade-in">
+      <h3>Novos Clientes por Período</h3>
+      <div class="chart-total">
+        <span class="chart-total-label">Total:</span>
+        <span class="chart-total-value" id="customersTotal">0</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="customersChart"></canvas>
+        <div id="customersLoading" class="loading" style="display: none;">Carregando...</div>
+      </div>
+      <div id="customersRegression" class="regression-stats" style="display: none;">
+        <div class="regression-item">
+          <span class="regression-label">Equação:</span>
+          <span class="regression-value" id="customersEquation">-</span>
+        </div>
+        <div class="regression-item">
+          <span class="regression-label">R²:</span>
+          <span class="regression-value" id="customersR2">-</span>
+        </div>
+        <div class="regression-item">
+          <span class="regression-label">Correlação (r):</span>
+          <span class="regression-value" id="customersCorrelation">-</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card fade-in">
+      <h3>Filmes Mais Alugados</h3>
+      <div class="chart-total">
+        <span class="chart-total-label">Total de Filmes:</span>
+        <span class="chart-total-value" id="filmsCount">0</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="filmsChart"></canvas>
+        <div id="filmsLoading" class="loading" style="display: none;">Carregando...</div>
+      </div>
+      <div id="filmsRegression" class="regression-stats" style="display: none;">
+        <div class="regression-item">
+          <span class="regression-label">Equação:</span>
+          <span class="regression-value" id="filmsEquation">-</span>
+        </div>
+        <div class="regression-item">
+          <span class="regression-label">R²:</span>
+          <span class="regression-value" id="filmsR2">-</span>
+        </div>
+        <div class="regression-item">
+          <span class="regression-label">Correlação (r):</span>
+          <span class="regression-value" id="filmsCorrelation">-</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  const API_BASE = '/api';
+  let charts = {};
+  let categoriesList = [];
+
+  // Carregar categorias disponíveis
+  async function loadCategories() {
+    try {
+      const response = await fetch(`${API_BASE}/graphs/categories/list`);
+      if (response.ok) {
+        const data = await response.json();
+        categoriesList = data.categories || [];
+        const categorySelect = document.getElementById('category');
+        
+        // Limpar opções existentes (exceto "Todas as categorias")
+        categorySelect.innerHTML = '<option value="">Todas as categorias</option>';
+        
+        // Adicionar categorias
+        categoriesList.forEach(category => {
+          const option = document.createElement('option');
+          option.value = category;
+          option.textContent = category;
+          categorySelect.appendChild(option);
+        });
+      }
+    } catch (error) {
+      console.error('Erro ao carregar categorias:', error);
+    }
+  }
+
+  function showError(message) {
+    const container = document.getElementById('errorContainer');
+    container.innerHTML = `<div class="error-message">❌ ${message}</div>`;
+    setTimeout(() => {
+      container.innerHTML = '';
+    }, 5000);
+  }
+
+  function showLoading(chartId) {
+    document.getElementById(chartId + 'Loading').style.display = 'flex';
+  }
+
+  function hideLoading(chartId) {
+    document.getElementById(chartId + 'Loading').style.display = 'none';
+  }
+
+  function ensureChart(ctx, config) {
+    if (charts[ctx.canvas.id]) {
+      charts[ctx.canvas.id].destroy();
+    }
+    charts[ctx.canvas.id] = new Chart(ctx, config);
+  }
+
+  async function fetchGraph(endpoint, startDate, endDate, type, extraParams = {}) {
+    const url = new URL(`${API_BASE}/graphs/${endpoint}`, window.location.origin);
+    url.searchParams.set('startDate', startDate);
+    url.searchParams.set('endDate', endDate);
+    url.searchParams.set('type', type);
+    Object.entries(extraParams).forEach(([k, v]) => url.searchParams.set(k, v));
+
+    const res = await fetch(url);
+    if (!res.ok) {
+      const t = await res.text();
+      throw new Error(`Erro ${res.status}: ${t}`);
+    }
+    return res.json();
+  }
+
+  async function loadAll() {
+    let startDate = document.getElementById('startDate').value;
+    let endDate = document.getElementById('endDate').value;
+    const type = document.getElementById('type').value;
+    const category = document.getElementById('category').value;
+    const applyBtn = document.getElementById('apply');
+
+    // Garantir valores padrão se estiverem vazios
+    if (!startDate) {
+      startDate = '2005-01-01';
+      document.getElementById('startDate').value = startDate;
+    }
+    if (!endDate) {
+      endDate = '2006-02-14';
+      document.getElementById('endDate').value = endDate;
+    }
+
+    // Validação de datas
+    if (!startDate || !endDate) {
+      showError('Por favor, selecione ambas as datas.');
+      return;
+    }
+
+    if (new Date(startDate) > new Date(endDate)) {
+      showError('A data inicial deve ser anterior à data final.');
+      return;
+    }
+
+    applyBtn.disabled = true;
+    applyBtn.textContent = 'Carregando...';
+
+    // Mostrar loading
+    showLoading('revenue');
+    showLoading('rentals');
+    showLoading('categories');
+    showLoading('customers');
+    showLoading('films');
+
+    try {
+      // Preparar parâmetros extras (category se selecionada)
+      const period = document.getElementById('period').value || 'day';
+      const extraParams = category ? { category, period } : { period };
+      const filmsLimit = document.getElementById('filmsLimit').value || 10;
+      const filmsParams = { ...extraParams, limit: filmsLimit };
+      
+      const [revenue, rentals, categories, customers, films] = await Promise.all([
+        fetchGraph('revenue', startDate, endDate, type, extraParams),
+        fetchGraph('rentals', startDate, endDate, type, extraParams),
+        fetchGraph('categories', startDate, endDate, 'pie'),
+        fetchGraph('customers', startDate, endDate, type, { period }),
+        fetchGraph('films', startDate, endDate, type, filmsParams)
+      ]);
+
+      // Ocultar loading
+      hideLoading('revenue');
+      hideLoading('rentals');
+      hideLoading('categories');
+      hideLoading('customers');
+      hideLoading('films');
+
+      // Calcular e exibir totais
+      // Total de Receita
+      const revenueTotal = revenue.type === 'scatter' 
+        ? revenue.data.datasets[0].data.reduce((sum, point) => sum + (point.y || 0), 0)
+        : revenue.data.datasets[0].data.reduce((sum, val) => sum + val, 0);
+      document.getElementById('revenueTotal').textContent = 
+        '$' + revenueTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      // Total de Aluguéis
+      const rentalsTotal = rentals.type === 'scatter'
+        ? rentals.data.datasets[0].data.reduce((sum, point) => sum + (point.y || 0), 0)
+        : rentals.data.datasets[0].data.reduce((sum, val) => sum + val, 0);
+      document.getElementById('rentalsTotal').textContent = 
+        rentalsTotal.toLocaleString('pt-BR');
+
+      // Total de Receita por Categoria (soma de todas as categorias)
+      const categoriesTotal = categories.data.datasets[0].data.reduce((sum, val) => sum + val, 0);
+      document.getElementById('categoriesTotal').textContent = 
+        '$' + categoriesTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      // Total de Clientes
+      const customersTotal = customers.type === 'scatter'
+        ? customers.data.datasets[0].data.reduce((sum, point) => sum + (point.y || 0), 0)
+        : customers.data.datasets[0].data.reduce((sum, val) => sum + val, 0);
+      document.getElementById('customersTotal').textContent = 
+        customersTotal.toLocaleString('pt-BR');
+
+      // Total de Filmes (quantidade de filmes exibidos)
+      const filmsCount = films.data.labels ? films.data.labels.length : 0;
+      document.getElementById('filmsCount').textContent = 
+        filmsCount.toLocaleString('pt-BR');
+
+      // Configuração de cores moderna
+      const colors = {
+        primary: 'rgba(102, 126, 234, 0.8)',
+        secondary: 'rgba(118, 75, 162, 0.8)',
+        createGradient: (ctx) => {
+          const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+          gradient.addColorStop(0, 'rgba(102, 126, 234, 0.8)');
+          gradient.addColorStop(1, 'rgba(118, 75, 162, 0.1)');
+          return gradient;
+        }
+      };
+
+      // Gráfico de Receita
+      const revCanvas = document.getElementById('revenueChart');
+      const revCtx = revCanvas.getContext('2d');
+      const revChartType = revenue.type === 'area' ? 'line' : (revenue.type === 'scatter' ? 'scatter' : revenue.type);
+      const revGradient = revenue.type === 'area' ? colors.createGradient(revCtx) : colors.primary;
+      
+      // Obter regressão do backend (se disponível)
+      const revRegression = revenue.regression || null;
+      const revRegressionLine = revenue.regression?.linePoints || [];
+
+      // Preparar datasets
+      const revDatasets = revenue.data.datasets.map((ds, i) => ({
+        ...ds,
+        backgroundColor: revenue.type === 'scatter' ? 'rgba(102, 126, 234, 0.6)' : revGradient,
+        borderColor: colors.primary,
+        borderWidth: 2,
+        fill: revenue.type === 'area',
+        tension: revenue.type === 'scatter' ? 0 : 0.4,
+        pointRadius: revenue.type === 'scatter' ? 5 : 3,
+        pointHoverRadius: revenue.type === 'scatter' ? 7 : 5
+      }));
+
+      // Adicionar linha de regressão se existir (vinda do backend)
+      if (revenue.type === 'scatter' && revRegressionLine.length > 0) {
+        revDatasets.push({
+          label: 'Linha de Regressão',
+          data: revRegressionLine,
+          type: 'line',
+          borderColor: 'rgba(255, 99, 132, 1)',
+          backgroundColor: 'rgba(255, 99, 132, 0.1)',
+          borderWidth: 2,
+          borderDash: [5, 5],
+          pointRadius: 0,
+          fill: false,
+          tension: 0
+        });
+      }
+      
+      const revConfig = {
+        type: revChartType,
+        data: {
+          ...revenue.data,
+          datasets: revDatasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: {
+              display: true,
+              text: revenue.title,
+              font: { size: 16, weight: 'bold' },
+              padding: 20
+            },
+            legend: {
+              display: revenue.type === 'scatter' && revRegression !== null,
+              position: 'top',
+              labels: {
+                usePointStyle: true,
+                padding: 10
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              padding: 12,
+              cornerRadius: 8,
+              displayColors: false,
+              callbacks: revenue.type === 'scatter' ? {
+                label: function(context) {
+                  return `X: ${context.parsed.x}, Y: $${context.parsed.y.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+                }
+              } : {}
+            }
+          },
+          scales: (revenue.type === 'pie' || revenue.type === 'scatter') ? (revenue.type === 'scatter' ? {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              },
+              ticks: {
+                callback: function(value) {
+                  return '$' + value.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+                }
+              }
+            },
+            x: {
+              type: 'linear',
+              position: 'bottom',
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              }
+            }
+          } : {}) : {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              },
+              ticks: {
+                callback: function(value) {
+                  return '$' + value.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+                }
+              }
+            },
+            x: {
+              grid: {
+                display: false
+              }
+            }
+          }
+        }
+      };
+      ensureChart(revCtx, revConfig);
+
+      // Exibir estatísticas de regressão para Receita
+      if (revenue.type === 'scatter' && revRegression) {
+        document.getElementById('revenueRegression').style.display = 'block';
+        document.getElementById('revenueEquation').textContent = revRegression.equation;
+        document.getElementById('revenueR2').textContent = revRegression.r2.toFixed(4);
+        document.getElementById('revenueCorrelation').textContent = revRegression.correlation.toFixed(4);
+      } else {
+        document.getElementById('revenueRegression').style.display = 'none';
+      }
+
+      // Gráfico de Aluguéis
+      const rentCanvas = document.getElementById('rentalsChart');
+      const rentCtx = rentCanvas.getContext('2d');
+      const rentChartType = rentals.type === 'area' ? 'line' : (rentals.type === 'scatter' ? 'scatter' : rentals.type);
+      const rentGradient = rentals.type === 'area' ? colors.createGradient(rentCtx) : colors.secondary;
+      
+      // Obter regressão do backend (se disponível)
+      const rentRegression = rentals.regression || null;
+      const rentRegressionLine = rentals.regression?.linePoints || [];
+
+      // Preparar datasets
+      const rentDatasets = rentals.data.datasets.map((ds, i) => ({
+        ...ds,
+        backgroundColor: rentals.type === 'scatter' ? 'rgba(118, 75, 162, 0.6)' : rentGradient,
+        borderColor: colors.secondary,
+        borderWidth: 2,
+        fill: rentals.type === 'area',
+        tension: rentals.type === 'scatter' ? 0 : 0.4,
+        pointRadius: rentals.type === 'scatter' ? 5 : 3,
+        pointHoverRadius: rentals.type === 'scatter' ? 7 : 5
+      }));
+
+      // Adicionar linha de regressão se existir (vinda do backend)
+      if (rentals.type === 'scatter' && rentRegressionLine.length > 0) {
+        rentDatasets.push({
+          label: 'Linha de Regressão',
+          data: rentRegressionLine,
+          type: 'line',
+          borderColor: 'rgba(255, 99, 132, 1)',
+          backgroundColor: 'rgba(255, 99, 132, 0.1)',
+          borderWidth: 2,
+          borderDash: [5, 5],
+          pointRadius: 0,
+          fill: false,
+          tension: 0
+        });
+      }
+      
+      const rentConfig = {
+        type: rentChartType,
+        data: {
+          ...rentals.data,
+          datasets: rentDatasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: {
+              display: true,
+              text: rentals.title,
+              font: { size: 16, weight: 'bold' },
+              padding: 20
+            },
+            legend: {
+              display: rentals.type === 'scatter' && rentRegression !== null,
+              position: 'top',
+              labels: {
+                usePointStyle: true,
+                padding: 10
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              padding: 12,
+              cornerRadius: 8,
+              displayColors: false,
+              callbacks: rentals.type === 'scatter' ? {
+                label: function(context) {
+                  return `X: ${context.parsed.x}, Y: ${context.parsed.y.toLocaleString('pt-BR')}`;
+                }
+              } : {}
+            }
+          },
+          scales: (rentals.type === 'pie' || rentals.type === 'scatter') ? (rentals.type === 'scatter' ? {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              }
+            },
+            x: {
+              type: 'linear',
+              position: 'bottom',
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              }
+            }
+          } : {}) : {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              }
+            },
+            x: {
+              grid: {
+                display: false
+              }
+            }
+          }
+        }
+      };
+      ensureChart(rentCtx, rentConfig);
+
+      // Exibir estatísticas de regressão para Aluguéis
+      if (rentals.type === 'scatter' && rentRegression) {
+        document.getElementById('rentalsRegression').style.display = 'block';
+        document.getElementById('rentalsEquation').textContent = rentRegression.equation;
+        document.getElementById('rentalsR2').textContent = rentRegression.r2.toFixed(4);
+        document.getElementById('rentalsCorrelation').textContent = rentRegression.correlation.toFixed(4);
+      } else {
+        document.getElementById('rentalsRegression').style.display = 'none';
+      }
+
+      // Gráfico de Categorias (sempre pie)
+      const catCtx = document.getElementById('categoriesChart').getContext('2d');
+      const palette = [
+        '#667eea', '#764ba2', '#f093fb', '#4facfe', '#00f2fe',
+        '#43e97b', '#38f9d7', '#fa709a', '#fee140', '#30cfd0'
+      ];
+      const catConfig = {
+        type: 'pie',
+        data: {
+          ...categories.data,
+          datasets: categories.data.datasets.map((ds, i) => ({
+            ...ds,
+            backgroundColor: palette.slice(0, categories.data.labels.length),
+            borderColor: '#fff',
+            borderWidth: 2
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: {
+              display: true,
+              text: categories.title,
+              font: { size: 16, weight: 'bold' },
+              padding: 20
+            },
+            legend: {
+              position: 'bottom',
+              labels: {
+                padding: 15,
+                usePointStyle: true
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              padding: 12,
+              cornerRadius: 8
+            }
+          }
+        }
+      };
+      ensureChart(catCtx, catConfig);
+
+      // Gráfico de Clientes
+      const custCanvas = document.getElementById('customersChart');
+      const custCtx = custCanvas.getContext('2d');
+      const custChartType = customers.type === 'area' ? 'line' : (customers.type === 'scatter' ? 'scatter' : customers.type);
+      const custGradient = customers.type === 'area' ? colors.createGradient(custCtx) : 'rgba(75, 192, 192, 0.8)';
+      
+      // Obter regressão do backend (se disponível)
+      const custRegression = customers.regression || null;
+      const custRegressionLine = customers.regression?.linePoints || [];
+
+      // Preparar datasets
+      const custDatasets = customers.data.datasets.map((ds, i) => ({
+        ...ds,
+        backgroundColor: customers.type === 'scatter' ? 'rgba(75, 192, 192, 0.6)' : custGradient,
+        borderColor: 'rgba(75, 192, 192, 1)',
+        borderWidth: 2,
+        fill: customers.type === 'area',
+        tension: customers.type === 'scatter' ? 0 : 0.4,
+        pointRadius: customers.type === 'scatter' ? 5 : 3,
+        pointHoverRadius: customers.type === 'scatter' ? 7 : 5
+      }));
+
+      // Adicionar linha de regressão se existir (vinda do backend)
+      if (customers.type === 'scatter' && custRegressionLine.length > 0) {
+        custDatasets.push({
+          label: 'Linha de Regressão',
+          data: custRegressionLine,
+          type: 'line',
+          borderColor: 'rgba(255, 99, 132, 1)',
+          backgroundColor: 'rgba(255, 99, 132, 0.1)',
+          borderWidth: 2,
+          borderDash: [5, 5],
+          pointRadius: 0,
+          fill: false,
+          tension: 0
+        });
+      }
+      
+      const custConfig = {
+        type: custChartType,
+        data: {
+          ...customers.data,
+          datasets: custDatasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: {
+              display: true,
+              text: customers.title,
+              font: { size: 16, weight: 'bold' },
+              padding: 20
+            },
+            legend: {
+              display: customers.type === 'scatter' && custRegression !== null,
+              position: 'top',
+              labels: {
+                usePointStyle: true,
+                padding: 10
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              padding: 12,
+              cornerRadius: 8,
+              displayColors: false,
+              callbacks: customers.type === 'scatter' ? {
+                label: function(context) {
+                  return `X: ${context.parsed.x}, Y: ${context.parsed.y.toLocaleString('pt-BR')}`;
+                }
+              } : {}
+            }
+          },
+          scales: (customers.type === 'pie' || customers.type === 'scatter') ? (customers.type === 'scatter' ? {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              }
+            },
+            x: {
+              type: 'linear',
+              position: 'bottom',
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              }
+            }
+          } : {}) : {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              }
+            },
+            x: {
+              grid: {
+                display: false
+              }
+            }
+          }
+        }
+      };
+      ensureChart(custCtx, custConfig);
+
+      // Exibir estatísticas de regressão para Clientes
+      if (customers.type === 'scatter' && custRegression) {
+        document.getElementById('customersRegression').style.display = 'block';
+        document.getElementById('customersEquation').textContent = custRegression.equation;
+        document.getElementById('customersR2').textContent = custRegression.r2.toFixed(4);
+        document.getElementById('customersCorrelation').textContent = custRegression.correlation.toFixed(4);
+      } else {
+        document.getElementById('customersRegression').style.display = 'none';
+      }
+
+      // Gráfico de Filmes Mais Alugados
+      const filmsCanvas = document.getElementById('filmsChart');
+      const filmsCtx = filmsCanvas.getContext('2d');
+      const filmsChartType = films.type === 'area' ? 'line' : (films.type === 'scatter' ? 'scatter' : films.type);
+      const filmsGradient = films.type === 'area' ? colors.createGradient(filmsCtx) : 'rgba(255, 159, 64, 0.8)';
+      
+      // Obter regressão do backend (se disponível)
+      const filmsRegression = films.regression || null;
+      const filmsRegressionLine = films.regression?.linePoints || [];
+
+      // Preparar datasets
+      const filmsDatasets = films.data.datasets.map((ds, i) => ({
+        ...ds,
+        backgroundColor: films.type === 'scatter' ? 'rgba(255, 159, 64, 0.6)' : filmsGradient,
+        borderColor: 'rgba(255, 159, 64, 1)',
+        borderWidth: 2,
+        fill: films.type === 'area',
+        tension: films.type === 'scatter' ? 0 : 0.4,
+        pointRadius: films.type === 'scatter' ? 5 : 3,
+        pointHoverRadius: films.type === 'scatter' ? 7 : 5
+      }));
+
+      // Adicionar linha de regressão se existir (vinda do backend)
+      if (films.type === 'scatter' && filmsRegressionLine.length > 0) {
+        filmsDatasets.push({
+          label: 'Linha de Regressão',
+          data: filmsRegressionLine,
+          type: 'line',
+          borderColor: 'rgba(255, 99, 132, 1)',
+          backgroundColor: 'rgba(255, 99, 132, 0.1)',
+          borderWidth: 2,
+          borderDash: [5, 5],
+          pointRadius: 0,
+          fill: false,
+          tension: 0
+        });
+      }
+      
+      const filmsConfig = {
+        type: filmsChartType,
+        data: {
+          ...films.data,
+          datasets: filmsDatasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: {
+              display: true,
+              text: films.title,
+              font: { size: 16, weight: 'bold' },
+              padding: 20
+            },
+            legend: {
+              display: films.type === 'scatter' && filmsRegression !== null,
+              position: 'top',
+              labels: {
+                usePointStyle: true,
+                padding: 10
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              padding: 12,
+              cornerRadius: 8,
+              displayColors: false,
+              callbacks: films.type === 'scatter' ? {
+                label: function(context) {
+                  return `X: ${context.parsed.x}, Y: ${context.parsed.y.toLocaleString('pt-BR')}`;
+                }
+              } : {}
+            }
+          },
+          scales: (films.type === 'pie' || films.type === 'scatter') ? (films.type === 'scatter' ? {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              }
+            },
+            x: {
+              type: 'linear',
+              position: 'bottom',
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              }
+            }
+          } : {}) : {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              }
+            },
+            x: {
+              grid: {
+                display: false
+              },
+              ticks: {
+                maxRotation: 45,
+                minRotation: 45,
+                autoSkip: false,
+                font: {
+                  size: 10
+                }
+              }
+            }
+          }
+        }
+      };
+      ensureChart(filmsCtx, filmsConfig);
+
+      // Exibir estatísticas de regressão para Filmes
+      if (films.type === 'scatter' && filmsRegression) {
+        document.getElementById('filmsRegression').style.display = 'block';
+        document.getElementById('filmsEquation').textContent = filmsRegression.equation;
+        document.getElementById('filmsR2').textContent = filmsRegression.r2.toFixed(4);
+        document.getElementById('filmsCorrelation').textContent = filmsRegression.correlation.toFixed(4);
+      } else {
+        document.getElementById('filmsRegression').style.display = 'none';
+      }
+
+    } catch (e) {
+      console.error(e);
+      hideLoading('revenue');
+      hideLoading('rentals');
+      hideLoading('categories');
+      hideLoading('customers');
+      hideLoading('films');
+      showError('Falha ao carregar gráficos. ' + e.message);
+    } finally {
+      applyBtn.disabled = false;
+      applyBtn.textContent = 'Aplicar Filtros';
+    }
+  }
+
+  document.getElementById('apply').addEventListener('click', loadAll);
+  document.getElementById('filters').addEventListener('submit', (e) => {
+    e.preventDefault();
+    loadAll();
+  });
+
+  // Garantir que os campos estejam preenchidos antes de carregar
+  // Carregar dados iniciais após um pequeno delay para garantir que os valores padrão estejam definidos
+  window.addEventListener('DOMContentLoaded', async () => {
+    // Garantir valores padrão
+    const startDateInput = document.getElementById('startDate');
+    const endDateInput = document.getElementById('endDate');
+    if (!startDateInput.value) {
+      startDateInput.value = '2005-01-01';
+    }
+    if (!endDateInput.value) {
+      endDateInput.value = '2006-02-14';
+    }
+    
+    // Carregar categorias primeiro, depois os dados
+    await loadCategories();
+    setTimeout(loadAll, 100);
+  });
+
+  // Fallback: se DOMContentLoaded já passou, carregar diretamente
+  if (document.readyState === 'loading') {
+    // DOM ainda não carregou, o evento acima vai cuidar
+  } else {
+    // DOM já carregou, garantir valores e carregar
+    const startDateInput = document.getElementById('startDate');
+    const endDateInput = document.getElementById('endDate');
+    if (!startDateInput.value) {
+      startDateInput.value = '2005-01-01';
+    }
+    if (!endDateInput.value) {
+      endDateInput.value = '2006-02-14';
+    }
+    
+    // Carregar categorias primeiro, depois os dados
+    loadCategories().then(() => {
+      setTimeout(loadAll, 100);
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,14 @@
+node_modules
+npm-debug.log
+Dockerfile*
+.dockerignore
+.git
+.gitignore
+.gitlab-ci.yml
+.vscode
+.env
+coverage
+.dist
+/dist
+.prisma
+**/*.log

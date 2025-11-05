@@ -1,0 +1,52 @@
+services:
+  db:
+    build:
+      context: ./mysql
+    container_name: api-system-db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: sakila
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: .
+    container_name: api-system-api
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=mysql://root:rootpassword@db:3306/sakila
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    expose:
+      - "3000"
+
+  frontend:
+    build: ./frontend
+    container_name: api-system-frontend
+    environment:
+      - APP_ENV=prod
+      - API_BASE_URL=http://nginx/api
+    depends_on:
+      - api
+    restart: unless-stopped
+    expose:
+      - "80"
+
+  nginx:
+    build: ./nginx
+    container_name: api-system-nginx
+    depends_on:
+      - frontend
+      - api
+    ports:
+      - "8082:80"
+    restart: unless-stopped

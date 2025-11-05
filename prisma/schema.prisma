@@ -1,0 +1,216 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl", "linux-musl-openssl-3.0.x", "debian-openssl-1.1.x"]
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// Tabelas principais do Sakila
+model Actor {
+  actorId    Int      @id @default(autoincrement()) @map("actor_id")
+  firstName  String   @map("first_name") @db.VarChar(45)
+  lastName   String   @map("last_name") @db.VarChar(45)
+  lastUpdate DateTime @default(now()) @updatedAt @map("last_update") @db.Timestamp(6)
+
+  filmActor FilmActor[]
+
+  @@map("actor")
+}
+
+model Category {
+  categoryId Int      @id @default(autoincrement()) @map("category_id")
+  name       String   @db.VarChar(25)
+  lastUpdate DateTime @default(now()) @updatedAt @map("last_update") @db.Timestamp(6)
+
+  filmCategory FilmCategory[]
+
+  @@map("category")
+}
+
+model Film {
+  filmId             Int      @id @default(autoincrement()) @map("film_id")
+  title              String   @db.VarChar(255)
+  description        String?  @db.Text
+  releaseYear        Int?     @map("release_year") @db.Year
+  languageId         Int      @map("language_id")
+  originalLanguageId Int?     @map("original_language_id")
+  rentalDuration     Int      @default(3) @map("rental_duration")
+  rentalRate         Decimal  @default(4.99) @map("rental_rate") @db.Decimal(4, 2)
+  length             Int?     @db.SmallInt
+  replacementCost    Decimal  @default(19.99) @map("replacement_cost") @db.Decimal(5, 2)
+  rating             String?  @db.VarChar(10)
+  specialFeatures    String?  @map("special_features") @db.VarChar(255)
+  lastUpdate         DateTime @default(now()) @updatedAt @map("last_update") @db.Timestamp(6)
+
+  filmActor        FilmActor[]
+  filmCategory     FilmCategory[]
+  inventory        Inventory[]
+  filmText         FilmText?
+  language         Language       @relation("FilmLanguage", fields: [languageId], references: [languageId], onDelete: Restrict)
+  originalLanguage Language?      @relation("FilmOriginalLanguage", fields: [originalLanguageId], references: [languageId], onDelete: Restrict)
+
+  @@index([languageId])
+  @@index([title])
+  @@map("film")
+}
+
+model FilmActor {
+  actorId    Int      @map("actor_id")
+  filmId     Int      @map("film_id")
+  lastUpdate DateTime @default(now()) @updatedAt @map("last_update") @db.Timestamp(6)
+
+  actor Actor @relation(fields: [actorId], references: [actorId], onDelete: Cascade)
+  film  Film  @relation(fields: [filmId], references: [filmId], onDelete: Cascade)
+
+  @@id([actorId, filmId])
+  @@map("film_actor")
+}
+
+model FilmCategory {
+  filmId     Int      @map("film_id")
+  categoryId Int      @map("category_id")
+  lastUpdate DateTime @default(now()) @updatedAt @map("last_update") @db.Timestamp(6)
+
+  film     Film     @relation(fields: [filmId], references: [filmId], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [categoryId], onDelete: Cascade)
+
+  @@id([filmId, categoryId])
+  @@map("film_category")
+}
+
+model FilmText {
+  filmId      Int     @id @map("film_id")
+  title       String  @db.VarChar(255)
+  description String? @db.Text
+
+  film Film @relation(fields: [filmId], references: [filmId], onDelete: Cascade)
+
+  @@map("film_text")
+}
+
+model Inventory {
+  inventoryId Int      @id @default(autoincrement()) @map("inventory_id")
+  filmId      Int      @map("film_id")
+  storeId     Int      @map("store_id")
+  lastUpdate  DateTime @default(now()) @updatedAt @map("last_update") @db.Timestamp(6)
+
+  film   Film     @relation(fields: [filmId], references: [filmId], onDelete: Restrict)
+  store  Store    @relation(fields: [storeId], references: [storeId], onDelete: Restrict)
+  rental Rental[]
+
+  @@index([filmId])
+  @@index([storeId])
+  @@map("inventory")
+}
+
+model Language {
+  languageId Int      @id @default(autoincrement()) @map("language_id")
+  name       String   @db.Char(20)
+  lastUpdate DateTime @default(now()) @updatedAt @map("last_update") @db.Timestamp(6)
+
+  films         Film[] @relation("FilmLanguage")
+  originalFilms Film[] @relation("FilmOriginalLanguage")
+
+  @@map("language")
+}
+
+model Rental {
+  rentalId    Int       @id @default(autoincrement()) @map("rental_id")
+  rentalDate  DateTime  @map("rental_date") @db.DateTime(6)
+  inventoryId Int       @map("inventory_id")
+  customerId  Int       @map("customer_id")
+  returnDate  DateTime? @map("return_date") @db.DateTime(6)
+  staffId     Int       @map("staff_id")
+  lastUpdate  DateTime  @default(now()) @updatedAt @map("last_update") @db.Timestamp(6)
+
+  inventory Inventory @relation(fields: [inventoryId], references: [inventoryId], onDelete: Restrict)
+  customer  Customer  @relation(fields: [customerId], references: [customerId], onDelete: Restrict)
+  staff     Staff     @relation(fields: [staffId], references: [staffId], onDelete: Restrict)
+  payment   Payment[]
+
+  @@index([inventoryId])
+  @@index([customerId])
+  @@index([rentalDate])
+  @@map("rental")
+}
+
+model Payment {
+  paymentId   Int      @id @default(autoincrement()) @map("payment_id")
+  customerId  Int      @map("customer_id")
+  staffId     Int      @map("staff_id")
+  rentalId    Int?     @map("rental_id")
+  amount      Decimal  @db.Decimal(5, 2)
+  paymentDate DateTime @map("payment_date") @db.DateTime(6)
+  lastUpdate  DateTime @default(now()) @updatedAt @map("last_update") @db.Timestamp(6)
+
+  customer Customer @relation(fields: [customerId], references: [customerId], onDelete: Restrict)
+  staff    Staff    @relation(fields: [staffId], references: [staffId], onDelete: Restrict)
+  rental   Rental?  @relation(fields: [rentalId], references: [rentalId], onDelete: SetNull)
+
+  @@index([customerId])
+  @@index([rentalId])
+  @@index([staffId])
+  @@index([paymentDate])
+  @@map("payment")
+}
+
+model Customer {
+  customerId Int      @id @default(autoincrement()) @map("customer_id")
+  storeId    Int      @map("store_id")
+  firstName  String   @map("first_name") @db.VarChar(45)
+  lastName   String   @map("last_name") @db.VarChar(45)
+  email      String?  @db.VarChar(50)
+  addressId  Int      @map("address_id")
+  active     Boolean  @default(true)
+  createDate DateTime @default(now()) @map("create_date") @db.DateTime(6)
+  lastUpdate DateTime @default(now()) @updatedAt @map("last_update") @db.Timestamp(6)
+
+  store    Store     @relation(fields: [storeId], references: [storeId], onDelete: Restrict)
+  rentals  Rental[]
+  payments Payment[]
+
+  @@index([storeId])
+  @@index([addressId])
+  @@map("customer")
+}
+
+model Staff {
+  staffId    Int      @id @default(autoincrement()) @map("staff_id")
+  firstName  String   @map("first_name") @db.VarChar(45)
+  lastName   String   @map("last_name") @db.VarChar(45)
+  addressId  Int      @map("address_id")
+  picture    Bytes?   @db.Blob
+  email      String?  @db.VarChar(50)
+  storeId    Int      @map("store_id")
+  active     Boolean  @default(true)
+  username   String   @db.VarChar(16)
+  password   String?  @db.VarChar(40)
+  lastUpdate DateTime @default(now()) @updatedAt @map("last_update") @db.Timestamp(6)
+
+  store        Store     @relation(fields: [storeId], references: [storeId], onDelete: Restrict)
+  managedStore Store?    @relation("StoreManager")
+  rentals      Rental[]
+  payments     Payment[]
+
+  @@map("staff")
+}
+
+model Store {
+  storeId        Int      @id @default(autoincrement()) @map("store_id")
+  managerStaffId Int      @unique @map("manager_staff_id")
+  addressId      Int      @map("address_id")
+  lastUpdate     DateTime @default(now()) @updatedAt @map("last_update") @db.Timestamp(6)
+
+  manager     Staff       @relation("StoreManager", fields: [managerStaffId], references: [staffId], onDelete: Restrict)
+  staff       Staff[]
+  customers   Customer[]
+  inventories Inventory[]
+
+  @@map("store")
+}

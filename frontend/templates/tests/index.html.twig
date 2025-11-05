@@ -1,0 +1,538 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Testes da API{% endblock %}
+
+{% block styles %}
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+  }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .header {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 30px 40px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+  }
+
+  .header p {
+    color: #666;
+    font-size: 0.95rem;
+  }
+
+  .summary-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  .summary-item {
+    text-align: center;
+    padding: 20px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+  }
+
+  .summary-item h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+
+  .summary-item p {
+    font-size: 0.9rem;
+    opacity: 0.9;
+  }
+
+  .summary-item.success {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+  }
+
+  .summary-item.failure {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+  }
+
+  .summary-item.warning {
+    background: linear-gradient(135deg, #fee140 0%, #fa709a 100%);
+  }
+
+  .test-results {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .test-file {
+    margin-bottom: 30px;
+    padding: 20px;
+    border-radius: 10px;
+    background: #f8f9fa;
+    border-left: 4px solid #667eea;
+  }
+
+  .test-file.passed {
+    border-left-color: #43e97b;
+  }
+
+  .test-file.failed {
+    border-left-color: #fa709a;
+  }
+
+  .test-file-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+  }
+
+  .test-file-name {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: #333;
+  }
+
+  .test-status {
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .test-status.passed {
+    background: #43e97b;
+    color: white;
+  }
+
+  .test-status.failed {
+    background: #fa709a;
+    color: white;
+  }
+
+  .test-status.pending {
+    background: #fee140;
+    color: #333;
+  }
+
+  .test-assertions {
+    margin-top: 15px;
+  }
+
+  .test-assertion {
+    padding: 10px 15px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    background: white;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .test-assertion.passed {
+    border-left: 3px solid #43e97b;
+  }
+
+  .test-assertion.failed {
+    border-left: 3px solid #fa709a;
+  }
+
+  .test-assertion-title {
+    font-weight: 500;
+    flex: 1;
+  }
+
+  .test-assertion-status {
+    font-size: 0.8rem;
+    padding: 3px 10px;
+    border-radius: 15px;
+  }
+
+  .error-message {
+    background: #fee;
+    color: #c33;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    border-left: 4px solid #c33;
+  }
+
+  .output-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .output-card h2 {
+    margin-bottom: 15px;
+    color: #333;
+  }
+
+  .output-content {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 20px;
+    border-radius: 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    max-height: 500px;
+    overflow-y: auto;
+  }
+
+  .btn-refresh {
+    padding: 12px 30px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 20px;
+  }
+
+  .btn-refresh:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+  }
+
+  .btn-back {
+    display: inline-block;
+    padding: 10px 20px;
+    background: #e0e0e0;
+    color: #333;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 500;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+  }
+
+  .btn-back:hover {
+    background: #d0d0d0;
+    transform: translateY(-2px);
+  }
+
+  .fade-in {
+    animation: fadeIn 0.5s ease-in;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container">
+  <a href="{{ path('dashboard_index') }}" class="btn-back">← Voltar ao Dashboard</a>
+
+  <div class="header fade-in">
+    <h1>🧪 Testes da API</h1>
+    <p>Clique no botão abaixo para executar os testes unitários e de integração</p>
+  </div>
+
+  <div id="runButtonContainer" class="filters-card fade-in" style="text-align: center;">
+    <button id="runTestsBtn" class="btn-primary" style="font-size: 1.2rem; padding: 15px 40px;">
+      ▶️ Executar Testes
+    </button>
+    <div id="loadingIndicator" style="display: none; margin-top: 20px;">
+      <div class="loading">Executando testes...</div>
+    </div>
+  </div>
+
+  <div id="resultsContainer" style="display: none;">
+    {% if testResults and testResults.error %}
+    <div class="error-message fade-in">
+      <strong>❌ Erro:</strong> {{ testResults.error }}
+    </div>
+  {% else %}
+    {% if testResults.summary %}
+      <div class="summary-card fade-in">
+        <h2>📊 Resumo dos Testes</h2>
+        <div class="summary-grid">
+          <div class="summary-item {% if testResults.summary.success %}success{% else %}failure{% endif %}">
+            <h3>{{ testResults.summary.numPassedTests }}</h3>
+            <p>Passou</p>
+          </div>
+          <div class="summary-item {% if testResults.summary.numFailedTests > 0 %}failure{% else %}success{% endif %}">
+            <h3>{{ testResults.summary.numFailedTests }}</h3>
+            <p>Falhou</p>
+          </div>
+          <div class="summary-item {% if testResults.summary.numPendingTests > 0 %}warning{% endif %}">
+            <h3>{{ testResults.summary.numPendingTests }}</h3>
+            <p>Pendente</p>
+          </div>
+          <div class="summary-item">
+            <h3>{{ testResults.summary.numTotalTests }}</h3>
+            <p>Total</p>
+          </div>
+        </div>
+        <button class="btn-refresh" onclick="window.location.reload()">🔄 Executar Testes Novamente</button>
+      </div>
+    {% endif %}
+
+    {% if testResults.tests %}
+      <div class="test-results fade-in">
+        <h2>📋 Resultados Detalhados</h2>
+        {% for test in testResults.tests %}
+          <div class="test-file {{ test.status }}">
+            <div class="test-file-header">
+              <span class="test-file-name">{{ test.file }}</span>
+              <span class="test-status {{ test.status }}">{{ test.status }}</span>
+            </div>
+            {% if test.assertionResults %}
+              <div class="test-assertions">
+                {% for assertion in test.assertionResults %}
+                  <div class="test-assertion {{ assertion.status }}">
+                    <span class="test-assertion-title">{{ assertion.title }}</span>
+                    <span class="test-assertion-status {{ assertion.status }}">{{ assertion.status }}</span>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+            {% if test.message %}
+              <div class="error-message" style="margin-top: 15px;">
+                {{ test.message }}
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endif %}
+
+    {% if testResults and testResults.output %}
+      <div class="output-card fade-in">
+        <h2>📄 Saída Completa</h2>
+        <div class="output-content">{{ testResults.output }}</div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const API_BASE = '{{ apiBaseUrl }}'.replace('http://api:', 'http://localhost:').replace('http://api/', 'http://localhost:3000/api').replace('/api', '') || '/api';
+  
+  document.getElementById('runTestsBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('runTestsBtn');
+    const loading = document.getElementById('loadingIndicator');
+    const resultsContainer = document.getElementById('resultsContainer');
+    const runButtonContainer = document.getElementById('runButtonContainer');
+    
+    // Desabilita botão e mostra loading
+    btn.disabled = true;
+    btn.textContent = '⏳ Executando...';
+    loading.style.display = 'block';
+    resultsContainer.style.display = 'none';
+    
+    try {
+      // Faz requisição para executar testes
+      const url = new URL('/tests/run', window.location.origin);
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const testResults = await response.json();
+      
+      // Exibe resultados
+      displayResults(testResults);
+      
+    } catch (error) {
+      console.error('Erro ao executar testes:', error);
+      resultsContainer.innerHTML = `
+        <div class="error-message fade-in">
+          <strong>❌ Erro:</strong> ${error.message}
+        </div>
+      `;
+      resultsContainer.style.display = 'block';
+    } finally {
+      // Reabilita botão e esconde loading
+      btn.disabled = false;
+      btn.textContent = '▶️ Executar Testes';
+      loading.style.display = 'none';
+    }
+  });
+  
+  function displayResults(testResults) {
+    const resultsContainer = document.getElementById('resultsContainer');
+    
+    let html = '';
+    
+    if (testResults.error) {
+      html += `
+        <div class="error-message fade-in">
+          <strong>❌ Erro:</strong> ${testResults.error}
+        </div>
+      `;
+    } else {
+      // Sempre exibe o resumo, mesmo se summary não existir
+      const summary = testResults.summary || {
+        numPassedTests: 0,
+        numFailedTests: 0,
+        numPendingTests: 0,
+        numTotalTests: 0,
+        success: false
+      };
+      
+      // Resumo
+      html += `
+        <div class="summary-card fade-in">
+          <h2>📊 Resumo dos Testes</h2>
+          <div class="summary-grid">
+            <div class="summary-item ${summary.success ? 'success' : 'failure'}">
+              <h3>${summary.numPassedTests || 0}</h3>
+              <p>Passou</p>
+            </div>
+            <div class="summary-item ${(summary.numFailedTests || 0) > 0 ? 'failure' : 'success'}">
+              <h3>${summary.numFailedTests || 0}</h3>
+              <p>Falhou</p>
+            </div>
+            <div class="summary-item ${(summary.numPendingTests || 0) > 0 ? 'warning' : ''}">
+              <h3>${summary.numPendingTests || 0}</h3>
+              <p>Pendente</p>
+            </div>
+            <div class="summary-item">
+              <h3>${summary.numTotalTests || 0}</h3>
+              <p>Total</p>
+            </div>
+          </div>
+          <button class="btn-refresh" onclick="document.getElementById('runTestsBtn').click()">🔄 Executar Testes Novamente</button>
+        </div>
+      `;
+      
+      // Resultados detalhados
+      if (testResults.tests && testResults.tests.length > 0) {
+        html += `
+          <div class="test-results fade-in">
+            <h2>📋 Resultados Detalhados</h2>
+        `;
+        
+        testResults.tests.forEach(test => {
+          html += `
+            <div class="test-file ${test.status}">
+              <div class="test-file-header">
+                <span class="test-file-name">${test.file}</span>
+                <span class="test-status ${test.status}">${test.status}</span>
+              </div>
+          `;
+          
+          if (test.assertionResults && test.assertionResults.length > 0) {
+            html += '<div class="test-assertions">';
+            test.assertionResults.forEach(assertion => {
+              html += `
+                <div class="test-assertion ${assertion.status}">
+                  <span class="test-assertion-title">${assertion.title}</span>
+                  <span class="test-assertion-status ${assertion.status}">${assertion.status}</span>
+                </div>
+              `;
+            });
+            html += '</div>';
+          }
+          
+          if (test.message) {
+            html += `
+              <div class="error-message" style="margin-top: 15px;">
+                ${test.message.replace(/\n/g, '<br>')}
+              </div>
+            `;
+          }
+          
+          html += '</div>';
+        });
+        
+        html += '</div>';
+      }
+      
+      // Saída completa
+      if (testResults.output) {
+        html += `
+          <div class="output-card fade-in">
+            <h2>📄 Saída Completa</h2>
+            <div class="output-content">${escapeHtml(testResults.output)}</div>
+          </div>
+        `;
+      }
+    }
+    
+    resultsContainer.innerHTML = html;
+    resultsContainer.style.display = 'block';
+  }
+  
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+</script>
+{% endblock %}
+
